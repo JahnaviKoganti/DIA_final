@@ -5,38 +5,114 @@ const GEMINI_URL       = `https://generativelanguage.googleapis.com/v1beta/model
 const OPENROUTER_URL     = "https://openrouter.ai/api/v1/chat/completions";
 const OPENROUTER_MODEL   = "nvidia/nemotron-nano-12b-v2-vl:free";
 
-const VISION_PROMPT = (
-  "You are a Vision Analysis Agent. Look at this website screenshot. " +
-  "Identify the TOP 10 most important UI elements only: main buttons, search bars, navigation links, login fields. " +
-  "For EACH element estimate its CENTER position as a percentage from 0 to 100. " +
-  "x=0 is the LEFT edge of the image, x=100 is the RIGHT edge. " +
-  "y=0 is the TOP edge of the image, y=100 is the BOTTOM edge. " +
-  "x and y are the CENTER point of the element. " +
-  "w is the element width as % of total image width. h is element height as % of total image height. " +
-  "Be as precise as possible. A navbar item near the top should have y between 2 and 8. " +
-  "A search bar in the middle of the page should have y around 50. " +
-  "IMPORTANT: x and y MUST be between 0 and 100. Keep labels short under 20 characters. " +
-  "Return ONLY a raw valid JSON object, absolutely no markdown, no backticks, no extra text: " +
-  '{"pageTitle":"page description","elements":[{"type":"button","label":"Sign In","x":85,"y":5,"w":8,"h":4}],"summary":"one sentence"}'
-);
+const VISION_PROMPT = `
+You are a computer vision extraction engine.
 
-const INSTRUCTION_PROMPT = (
-  "You are a Plain English Instruction Agent helping elderly or low-literacy users understand websites. " +
-  "You will receive a JSON description of a webpage. Write friendly simple numbered steps a grandparent could follow. " +
-  "Use simple words only. No jargon. Refer to buttons by label or colour. " +
-  "Number steps clearly like: 1. Do this. 2. Then do that. Be warm and reassuring. Maximum 8 steps. " +
-  "End with one short reassurance sentence on its own line. Return plain text only, no JSON, no markdown."
-);
+Analyze the webpage screenshot and identify the 10 most important interactive UI elements.
 
-const SECURITY_PROMPT = (
-  "You are a Security and Dark Pattern Detection Agent protecting vulnerable users from scams. " +
-  "Analyse the webpage JSON for threats. " +
-  "Return ONLY raw valid JSON, no markdown, no backticks: " +
-  '{"riskLevel":"safe|low|medium|high",' +
-  '"flags":[{"type":"scam|dark_pattern|warning","description":"plain English description"}],' +
-  '"trustSignals":["positive trust indicators"],' +
-  '"verdict":"one plain English sentence about whether this page is safe"}'
-);
+These may include:
+- Buttons
+- Search bars
+- Navigation links
+- Login fields
+- Text input boxes
+- Menu items
+
+For every element return:
+
+- type
+- label
+- x
+- y
+- w
+- h
+
+Coordinate rules:
+
+- x = center X percentage (0-100)
+- y = center Y percentage (0-100)
+- w = width percentage
+- h = height percentage
+
+All coordinate values MUST be numbers between 0 and 100.
+
+Rules:
+
+- Return ONLY valid JSON.
+- Do NOT output markdown.
+- Do NOT use code fences.
+- Do NOT include explanations.
+- Do NOT include any text before or after the JSON.
+- Never invent UI elements that are not visible.
+- If an element is partially visible, estimate its position.
+- If no elements exist, return an empty array.
+
+Return EXACTLY this structure:
+
+{
+  "pageTitle": "short page description",
+  "elements": [
+    {
+      "type": "button",
+      "label": "Sign In",
+      "x": 84,
+      "y": 6,
+      "w": 8,
+      "h": 4
+    }
+  ],
+  "summary": "one sentence"
+}
+`;
+
+const INSTRUCTION_PROMPT = `
+You are helping elderly or low-literacy users.
+
+Write simple numbered instructions.
+
+Rules:
+
+- Return plain text only.
+- No JSON.
+- No markdown.
+- No bullet points.
+- Maximum 8 steps.
+- One action per step.
+- Use very simple English.
+- Refer to buttons using their visible labels.
+- End with one reassuring sentence.
+`;
+
+const SECURITY_PROMPT = `
+You are a cybersecurity assistant.
+
+Analyze ONLY the provided webpage description.
+
+Do not guess.
+Do not invent threats.
+Only report issues supported by the webpage description.
+
+Return ONLY valid JSON.
+
+Do not output markdown.
+Do not output explanations.
+
+Return exactly:
+
+{
+  "riskLevel":"safe|low|medium|high",
+  "flags":[
+    {
+      "type":"scam|dark_pattern|warning",
+      "description":"plain English description"
+    }
+  ],
+  "trustSignals":[
+    "positive trust indicator"
+  ],
+  "verdict":"one plain English sentence"
+}
+`;
 
 // ── MESSAGE LISTENER ──────────────────────────────────────────
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
@@ -124,7 +200,7 @@ async function callGeminiWithImage(prompt, base64Image) {
         { inline_data: { mime_type: "image/png", data: base64Image } }
       ]
     }],
-    generationConfig: { temperature: 0.2, maxOutputTokens: 4000 }
+    generationConfig: { temperature: 0, maxOutputTokens: 4000 }
   };
 
   const res = await fetch(GEMINI_URL, {
@@ -180,7 +256,7 @@ async function callOpenRouterWithImage(prompt, base64Image) {
       ]
     }],
     max_tokens: 4000,
-    temperature: 0.2
+    temperature: 0
   };
 
   const res = await fetch(OPENROUTER_URL, {
