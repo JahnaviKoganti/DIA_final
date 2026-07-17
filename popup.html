@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <title>CoPilot</title>
+  <link rel="stylesheet" href="popup.css"/>
+</head>
+<body>
+
+  <div class="header">
+    <div class="logo">
+      <div class="logo-mark">🧭</div>
+      <div>
+        <div class="logo-name">CoPilot</div>
+        <div class="logo-sub">Digital Inclusion Assistant</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="body">
+
+    <!-- IDLE -->
+    <div id="idleState">
+      <div class="page-preview" id="pagePreview">
+        <div class="preview-placeholder">
+          <div style="font-size:2.2rem;margin-bottom:8px;">🖥️</div>
+          <p>Current page will be analysed</p>
+        </div>
+        <img id="screenshotThumb" alt="screenshot"/>
+      </div>
+      <button class="analyse-btn" id="analyseBtn">🔍 Analyse This Page</button>
+      <p class="hint">Powered by Gemini AI — 3 agents run automatically</p>
+    </div>
+
+    <!-- PROGRESS -->
+    <div id="progressState" style="display:none;">
+      <div class="progress-list">
+        <div class="p-step" id="ps1">
+          <span class="p-icon">👁️</span>
+          <div class="p-info">
+            <div class="p-name">Agent 1 — Vision</div>
+            <div class="p-desc">Scanning page elements…</div>
+          </div>
+          <div class="p-badge" id="pb1"></div>
+        </div>
+        <div class="p-step" id="ps2">
+          <span class="p-icon">💬</span>
+          <div class="p-info">
+            <div class="p-name">Agent 2 — Instruction</div>
+            <div class="p-desc">Writing plain English guide…</div>
+          </div>
+          <div class="p-badge" id="pb2"></div>
+        </div>
+        <div class="p-step" id="ps3">
+          <span class="p-icon">🛡️</span>
+          <div class="p-info">
+            <div class="p-name">Agent 3 — Security</div>
+            <div class="p-desc">Checking for risks…</div>
+          </div>
+          <div class="p-badge" id="pb3"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- RESULTS -->
+    <div id="resultsState" style="display:none;">
+
+      <div class="voice-bar" id="voiceBar" style="display:none;">
+        <div class="voice-animation">
+          <span></span><span></span><span></span><span></span><span></span>
+        </div>
+        <span class="voice-label">Reading aloud…</span>
+        <button class="voice-stop" id="voiceStop">■ Stop</button>
+      </div>
+
+      <div class="tabs">
+        <button class="tab active" data-tab="vision">👁️ Vision</button>
+        <button class="tab" data-tab="instruction">💬 Guide</button>
+        <button class="tab" data-tab="security">🛡️ Safety</button>
+      </div>
+
+      <div class="tab-content" id="tab-vision"></div>
+      <div class="tab-content" id="tab-instruction" style="display:none;"></div>
+      <div class="tab-content" id="tab-security" style="display:none;"></div>
+
+      <div class="action-row">
+        <button class="action-btn blue" id="readAloudBtn">🔊 Read Aloud</button>
+        <button class="action-btn ghost" id="showOverlayBtn">👁️ Show on Page</button>
+      </div>
+
+      <button class="reset-btn" id="resetBtn">🔄 Analyse Again</button>
+    </div>
+
+    <!-- ERROR -->
+    <div id="errorState" style="display:none;">
+      <div class="error-box">
+        <div style="font-size:1.4rem;margin-bottom:8px;">⚠️</div>
+        <div class="error-msg" id="errorMsg"></div>
+      </div>
+      <button class="reset-btn" id="errorResetBtn">Try Again</button>
+    </div>
+
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>
